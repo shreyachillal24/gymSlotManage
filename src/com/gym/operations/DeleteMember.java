@@ -26,5 +26,5 @@ public void deleteMember(Scanner sc, UserDao dao) {
 	            System.out.println("Deletion cancelled!");
 	        }
 	    }
-	}
+}
 
