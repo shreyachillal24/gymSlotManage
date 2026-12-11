@@ -9,7 +9,7 @@ public class Connect {
 
 	        String url = "jdbc:mysql://localhost:3306/gym_slot_management";
 	        String user = "root";
-	        String password = "DB_PASSWORD";
+	        String password = System.getenv("DB_PASSWORD");
 
 	        Connection con = null;
 
