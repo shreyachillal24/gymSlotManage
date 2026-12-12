@@ -19,7 +19,7 @@ public class Connect {
 
 	            con = DriverManager.getConnection(url, user, password);
 
-	            System.out.println("Connection established");
+	            //System.out.println("Connection established");
 
 	        } catch (ClassNotFoundException | SQLException e) {
 
