@@ -1,154 +1,196 @@
+
 package com.gym.main;
+
 import java.util.Scanner;
 
 import com.gym.dao.UserDao;
 import com.gym.dao.UserDaoImp;
+import com.gym.dao.BookingDao;
+import com.gym.dao.BookingDaoImp;
+
 import com.gym.model.User;
+
 import com.gym.operations.MemberSignUp;
 import com.gym.operations.MemberLogin;
 import com.gym.operations.AdminSignUp;
 import com.gym.operations.AdminLogin;
+
 import com.gym.operations.ViewMembers;
 import com.gym.operations.SearchMember;
 import com.gym.operations.UpdateMember;
 import com.gym.operations.DeleteMember;
+
+import com.gym.operations.BookSlot;
+import com.gym.operations.ViewAvailableSeats;
+import com.gym.operations.ViewMyBookings;
+import com.gym.operations.CancelBooking;
+
 public class Main {
 
-	    public static void main(String[] args) {
+    public static void main(String[] args) {
 
-	        Scanner sc = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in);
 
-	        UserDao dao = new UserDaoImp();
+        UserDao dao = new UserDaoImp();
+        BookingDao bookingDao = new BookingDaoImp();
 
-	        MemberSignUp memberSignUp = new MemberSignUp();
-	        MemberLogin memberLogin = new MemberLogin();
+        MemberSignUp memberSignUp = new MemberSignUp();
+        MemberLogin memberLogin = new MemberLogin();
 
-	        AdminSignUp adminSignUp = new AdminSignUp();
-	        AdminLogin adminLogin = new AdminLogin();
+        AdminSignUp adminSignUp = new AdminSignUp();
+        AdminLogin adminLogin = new AdminLogin();
 
-	        ViewMembers viewMembers = new ViewMembers();
-	        SearchMember searchMember = new SearchMember();
-	        UpdateMember updateMember = new UpdateMember();
-	        DeleteMember deleteMember = new DeleteMember();
+        ViewMembers viewMembers = new ViewMembers();
+        SearchMember searchMember = new SearchMember();
+        UpdateMember updateMember = new UpdateMember();
+        DeleteMember deleteMember = new DeleteMember();
 
-	        while (true) {
+        BookSlot bookSlot = new BookSlot();
+        ViewAvailableSeats viewSeats = new ViewAvailableSeats();
+        ViewMyBookings viewBookings = new ViewMyBookings();
+        CancelBooking cancelBooking = new CancelBooking();
 
-	            System.out.println("\n===== GYM SLOT MANAGEMENT SYSTEM =====");
-	            System.out.println("1. Member Signup");
-	            System.out.println("2. Member Login");
-	            System.out.println("3. Admin Signup");
-	            System.out.println("4. Admin Login");
-	            System.out.println("5. Exit");
+        while (true) {
 
-	            System.out.print("Enter your choice: ");
-	            int choice = Integer.parseInt(sc.nextLine());
+            System.out.println("\n===== GYM SLOT MANAGEMENT SYSTEM =====");
+            System.out.println("1. Member Signup");
+            System.out.println("2. Member Login");
+            System.out.println("3. Admin Signup");
+            System.out.println("4. Admin Login");
+            System.out.println("5. Exit");
 
-	            switch (choice) {
+            System.out.print("Enter your choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
 
-	                case 1:
-	                    memberSignUp.signUp(sc, dao);
-	                    break;
+            switch (choice) {
 
-	                case 2:
+                case 1:
+                    memberSignUp.signUp(sc, dao);
+                    break;
 
-	                    User member = memberLogin.login(sc, dao);
+                case 2:
 
-	                    if (member != null) {
+                    User member = memberLogin.login(sc, dao);
 
-	                        boolean memberLoggedIn = true;
+                    if (member != null) {
 
-	                        while (memberLoggedIn) {
+                        boolean memberLoggedIn = true;
 
-	                            System.out.println("\n--- Member Menu ---");
-	                            System.out.println("1. View My Profile");
-	                            System.out.println("2. Logout");
+                        while (memberLoggedIn) {
 
-	                            System.out.print("Enter your choice: ");
-	                            int memberChoice = Integer.parseInt(sc.nextLine());
+                            System.out.println("\n--- Member Menu ---");
+                            System.out.println("1. View My Profile");
+                            System.out.println("2. View Available Seats");
+                            System.out.println("3. Book Gym Slot");
+                            System.out.println("4. View My Bookings");
+                            System.out.println("5. Cancel Booking");
+                            System.out.println("6. Logout");
 
-	                            switch (memberChoice) {
+                            System.out.print("Enter your choice: ");
+                            int memberChoice = sc.nextInt();
+                            sc.nextLine();
 
-	                                case 1:
-	                                    System.out.println("\n--- My Profile ---");
-	                                    System.out.println(member);
-	                                    break;
+                            switch (memberChoice) {
 
-	                                case 2:
-	                                    System.out.println("Member logged out!");
-	                                    memberLoggedIn = false;
-	                                    break;
+                                case 1:
+                                    System.out.println("\n--- My Profile ---");
+                                    System.out.println(member);
+                                    break;
 
-	                                default:
-	                                    System.out.println("Invalid choice!");
-	                            }
-	                        }
-	                    }
+                                case 2:
+                                    viewSeats.viewSeats(sc, bookingDao);
+                                    break;
 
-	                    break;
+                                case 3:
+                                    bookSlot.bookSlot(sc, bookingDao, member);
+                                    break;
 
-	                case 3:
-	                    adminSignUp.signUp(sc, dao);
-	                    break;
+                                case 4:
+                                    viewBookings.viewBookings(bookingDao, member);
+                                    break;
 
-	                case 4:
+                                case 5:
+                                    cancelBooking.cancelBooking(sc, bookingDao, member);
+                                    break;
 
-	                    User admin = adminLogin.login(sc, dao);
+                                case 6:
+                                    System.out.println("Member logged out!");
+                                    memberLoggedIn = false;
+                                    break;
 
-	                    if (admin != null) {
+                                default:
+                                    System.out.println("Invalid choice!");
+                            }
+                        }
+                    }
 
-	                        boolean adminLoggedIn = true;
+                    break;
 
-	                        while (adminLoggedIn) {
+                case 3:
+                    adminSignUp.signUp(sc, dao);
+                    break;
 
-	                            System.out.println("\n--- Admin Menu ---");
-	                            System.out.println("1. View All Members");
-	                            System.out.println("2. Search Member");
-	                            System.out.println("3. Update Member");
-	                            System.out.println("4. Delete Member");
-	                            System.out.println("5. Logout");
+                case 4:
 
-	                            System.out.print("Enter your choice: ");
-	                            int adminChoice = Integer.parseInt(sc.nextLine());
+                    User admin = adminLogin.login(sc, dao);
 
-	                            switch (adminChoice) {
+                    if (admin != null) {
 
-	                                case 1:
-	                                    viewMembers.viewMembers(dao);
-	                                    break;
+                        boolean adminLoggedIn = true;
 
-	                                case 2:
-	                                    searchMember.searchMember(sc, dao);
-	                                    break;
+                        while (adminLoggedIn) {
 
-	                                case 3:
-	                                    updateMember.updateMember(sc, dao);
-	                                    break;
+                            System.out.println("\n--- Admin Menu ---");
+                            System.out.println("1. View All Members");
+                            System.out.println("2. Search Member");
+                            System.out.println("3. Update Member");
+                            System.out.println("4. Delete Member");
+                            System.out.println("5. Logout");
 
-	                                case 4:
-	                                    deleteMember.deleteMember(sc, dao);
-	                                    break;
+                            System.out.print("Enter your choice: ");
+                            int adminChoice = sc.nextInt();
+                            sc.nextLine();
 
-	                                case 5:
-	                                    System.out.println("Admin logged out!");
-	                                    adminLoggedIn = false;
-	                                    break;
+                            switch (adminChoice) {
 
-	                                default:
-	                                    System.out.println("Invalid choice!");
-	                            }
-	                        }
-	                    }
+                                case 1:
+                                    viewMembers.viewMembers(dao);
+                                    break;
 
-	                    break;
+                                case 2:
+                                    searchMember.searchMember(sc, dao);
+                                    break;
 
-	                case 5:
-	                    System.out.println("Thank you for using Gym Slot Management System!");
-	                    sc.close();
-	                    return;
+                                case 3:
+                                    updateMember.updateMember(sc, dao);
+                                    break;
 
-	                default:
-	                    System.out.println("Invalid choice!");
-	            }
-	        }
-	    }
-	}
+                                case 4:
+                                    deleteMember.deleteMember(sc, dao);
+                                    break;
+
+                                case 5:
+                                    System.out.println("Admin logged out!");
+                                    adminLoggedIn = false;
+                                    break;
+
+                                default:
+                                    System.out.println("Invalid choice!");
+                            }
+                        }
+                    }
+
+                    break;
+
+                case 5:
+                    System.out.println("Thank you for using Gym Slot Management System!");
+                    sc.close();
+                    return;
+
+                default:
+                    System.out.println("Invalid choice!");
+            }
+        }
+    }
+}
