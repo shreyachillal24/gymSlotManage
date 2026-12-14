@@ -1,5 +1,5 @@
 package com.gym.model;
-
+//POJO
 public class User {
 	    private int userId;
 	    private String name;
