@@ -23,7 +23,7 @@ public class ViewAvailableSeats {
             return;
         }
 
-        List<GymSeat> seats = dao.viewSeats(gymId);
+        List<GymSeat> seats = dao.viewSeats(gymId); 
 
         if (seats.isEmpty()) {
             System.out.println("No seats found!");
@@ -37,7 +37,7 @@ public class ViewAvailableSeats {
             System.out.println("\nSeat ID: " + seat.getSeatId());
             System.out.println("Seat Name: " + seat.getSeatName());
 
-            boolean available = dao.checkAvailability(seat.getSeatId());
+            boolean available = dao.checkAvailability(seat.getSeatId()); //check the seat is available or not 
 
             if (available) {
                 System.out.println("Status: Available");

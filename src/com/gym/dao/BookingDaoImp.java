@@ -114,6 +114,7 @@ public class BookingDaoImp implements BookingDao {
 
             con = Connect.getConnect();
 
+            //check for any overlapping bookings
             String sql = "SELECT COUNT(*) FROM BOOKINGS "
                     + "WHERE SEAT_ID = ? "
                     + "AND STATUS = 'BOOKED' "
@@ -126,7 +127,7 @@ public class BookingDaoImp implements BookingDao {
             rs = ps.executeQuery();
 
             if (rs.next()) {
-                available = rs.getInt(1) == 0;
+                available = rs.getInt(1) == 0; //if count is more than 0 that means booking is available for particular id
             }
 
             rs.close();
