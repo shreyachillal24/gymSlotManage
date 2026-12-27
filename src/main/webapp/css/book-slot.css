@@ -1,0 +1,159 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background-color: #FAFAF7;
+    color: #343B36;
+}
+
+.booking-container {
+    width: 85%;
+    margin: 45px auto;
+}
+
+.header {
+    margin-bottom: 35px;
+}
+
+.header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.header p {
+    color: #777;
+}
+
+.booking-section {
+    margin-bottom: 35px;
+}
+
+.booking-section h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.gym-list,
+.seat-list {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.gym-card,
+.seat-card {
+    width: 220px;
+    padding: 25px;
+    background-color: white;
+    border: 1px solid #E9E8E1;
+    border-radius: 12px;
+    color: #343B36;
+}
+
+.gym-card {
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.gym-card:hover {
+    border-color: #829B83;
+    background-color: #DCE8DC;
+    transform: translateY(-3px);
+}
+
+.gym-card h3,
+.seat-card h3 {
+    margin-bottom: 10px;
+}
+
+.available {
+    color: #39804B;
+    font-weight: bold;
+}
+
+.booked {
+    color: #C0392B;
+    font-weight: bold;
+}
+
+select {
+    width: 250px;
+    padding: 12px;
+    border: 1px solid #829B83;
+    border-radius: 7px;
+    background-color: white;
+    font-size: 15px;
+}
+
+.confirm-button,
+.back-button {
+    display: inline-block;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.confirm-button {
+    background-color: #829B83;
+    color: white;
+}
+
+.back-button {
+    margin-left: 12px;
+    background-color: #E9E8E1;
+    color: #343B36;
+}
+
+.confirm-button:hover {
+    background-color: #667F67;
+}
+
+.back-button:hover {
+    background-color: #DCE8DC;
+}
+
+@media (max-width: 600px) {
+    .booking-container {
+        width: 92%;
+    }
+
+    .gym-card,
+    .seat-card {
+        width: 100%;
+    }
+}
+
+.seat-card {
+    cursor: pointer;
+}
+
+.seat-card:has(input:checked) {
+    border: 2px solid #829B83;
+    background-color: #DCE8DC;
+}
+
+.seat-card input {
+    margin-bottom: 12px;
+    accent-color: #829B83;
+}
+
+.seat-card:has(.booked) {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.booking-message {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #DCE8DC;
+    color: #343B36;
+    border-radius: 7px;
+}

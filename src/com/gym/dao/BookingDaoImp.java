@@ -15,340 +15,326 @@ import com.gym.model.GymSeat;
 
 public class BookingDaoImp implements BookingDao {
 
-    // 1. Display all gyms
-    @Override
-    public List<Gym> viewGyms() {
+	// 1. Display all gyms
+	@Override
+	public List<Gym> viewGyms() {
 
-        List<Gym> list = new ArrayList<Gym>();
+		List<Gym> list = new ArrayList<Gym>();
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+		Connection con = null;
+		PreparedStatement ps = null;
+		ResultSet rs = null;
 
-        try {
+		try {
 
-            con = Connect.getConnect();
+			con = Connect.getConnect();
 
-            String sql = "SELECT * FROM GYMS";
+			String sql = "SELECT * FROM GYMS";
 
-            ps = con.prepareStatement(sql);
-            rs = ps.executeQuery();
+			ps = con.prepareStatement(sql);
+			rs = ps.executeQuery();
 
-            while (rs.next()) {
+			while (rs.next()) {
 
-                Gym g = new Gym();
+				Gym g = new Gym();
 
-                g.setGymId(rs.getInt("GYM_ID"));
-                g.setGymName(rs.getString("GYM_NAME"));
+				g.setGymId(rs.getInt("GYM_ID"));
+				g.setGymName(rs.getString("GYM_NAME"));
 
-                list.add(g);
-            }
+				list.add(g);
+			}
 
-            rs.close();
-            ps.close();
-            con.close();
+			rs.close();
+			ps.close();
+			con.close();
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
 
-        return list;
-    }
+		return list;
+	}
 
+	// 2. Display seats belonging to a gym
+	@Override
+	public List<GymSeat> viewSeats(int gymId) {
 
-    // 2. Display seats belonging to a gym
-    @Override
-    public List<GymSeat> viewSeats(int gymId) {
+		List<GymSeat> list = new ArrayList<GymSeat>();
 
-        List<GymSeat> list = new ArrayList<GymSeat>();
+		Connection con = null;
+		PreparedStatement ps = null;
+		ResultSet rs = null;
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+		try {
 
-        try {
+			con = Connect.getConnect();
 
-            con = Connect.getConnect();
+			String sql = "SELECT * FROM GYM_SEATS WHERE GYM_ID = ?";
 
-            String sql = "SELECT * FROM GYM_SEATS WHERE GYM_ID = ?";
+			ps = con.prepareStatement(sql);
+			ps.setInt(1, gymId);
 
-            ps = con.prepareStatement(sql);
-            ps.setInt(1, gymId);
+			rs = ps.executeQuery();
 
-            rs = ps.executeQuery();
+			while (rs.next()) {
 
-            while (rs.next()) {
+				GymSeat seat = new GymSeat();
 
-                GymSeat seat = new GymSeat();
+				seat.setSeatId(rs.getInt("SEAT_ID"));
+				seat.setGymId(rs.getInt("GYM_ID"));
+				seat.setSeatName(rs.getString("SEAT_NAME"));
 
-                seat.setSeatId(rs.getInt("SEAT_ID"));
-                seat.setGymId(rs.getInt("GYM_ID"));
-                seat.setSeatName(rs.getString("SEAT_NAME"));
+				list.add(seat);
+			}
 
-                list.add(seat);
-            }
+			rs.close();
+			ps.close();
+			con.close();
 
-            rs.close();
-            ps.close();
-            con.close();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+		return list;
+	}
 
-        return list;
-    }
+	// 3. Check current seat availability
+	@Override
+	public boolean checkAvailability(int seatId) {
 
+		Connection con = null;
+		PreparedStatement ps = null;
+		ResultSet rs = null;
 
-    // 3. Check current seat availability
-    @Override
-    public boolean checkAvailability(int seatId) {
+		boolean available = false;
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+		try {
 
-        boolean available = false;
+			con = Connect.getConnect();
 
-        try {
+			// check for any overlapping bookings
+			String sql = "SELECT COUNT(*) FROM BOOKINGS " + "WHERE SEAT_ID = ? " + "AND STATUS = 'BOOKED' "
+					+ "AND START_TIME <= NOW() " + "AND END_TIME > NOW()";
 
-            con = Connect.getConnect();
+			ps = con.prepareStatement(sql);
+			ps.setInt(1, seatId);
 
-            //check for any overlapping bookings
-            String sql = "SELECT COUNT(*) FROM BOOKINGS "
-                    + "WHERE SEAT_ID = ? "
-                    + "AND STATUS = 'BOOKED' "
-                    + "AND START_TIME <= NOW() "
-                    + "AND END_TIME > NOW()";
+			rs = ps.executeQuery();
 
-            ps = con.prepareStatement(sql);
-            ps.setInt(1, seatId);
+			if (rs.next()) {
+				available = rs.getInt(1) == 0; // if count is more than 0 that means booking is available for particular
+												// id
+			}
 
-            rs = ps.executeQuery();
+			rs.close();
+			ps.close();
+			con.close();
 
-            if (rs.next()) {
-                available = rs.getInt(1) == 0; //if count is more than 0 that means booking is available for particular id
-            }
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
 
-            rs.close();
-            ps.close();
-            con.close();
+		return available;
+	}
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+	// 4. Book a seat and prevent the 2 simultaneous booking
+	@Override
+	public boolean bookSlot(Booking b) {
 
-        return available;
-    }
+		Connection con = null;
+		PreparedStatement ps = null;
+		ResultSet rs = null;
 
+		boolean result = false;
 
-    // 4. Book a seat and prevent the 2 simultaneous booking
-    @Override
-    public boolean bookSlot(Booking b) {
+		try {
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+			con = Connect.getConnect();
 
-        boolean result = false;
+			if (con != null) {
 
-        try {
+				con.setAutoCommit(false);
 
-            con = Connect.getConnect();
+				// Lock the selected seat
+				String lockSql = "SELECT SEAT_ID FROM GYM_SEATS " + "WHERE SEAT_ID = ? FOR UPDATE"; // lock the
+																									// particular seat
+																									// for particular
+																									// member
 
-            if (con != null) {
+				ps = con.prepareStatement(lockSql);
+				ps.setInt(1, b.getSeatId());
 
-                con.setAutoCommit(false);
+				rs = ps.executeQuery();
 
-                // Lock the selected seat
-                String lockSql = "SELECT SEAT_ID FROM GYM_SEATS "
-                        + "WHERE SEAT_ID = ? FOR UPDATE"; //lock the particular seat for particular member 
+				boolean seatExists = rs.next();
 
-                ps = con.prepareStatement(lockSql);
-                ps.setInt(1, b.getSeatId());
+				rs.close();
+				ps.close();
 
-                rs = ps.executeQuery();
+				if (seatExists) {
 
-                boolean seatExists = rs.next();
+					// Check overlapping bookings
+					String checkSql = "SELECT COUNT(*) FROM BOOKINGS " + "WHERE SEAT_ID = ? " + "AND STATUS = 'BOOKED' "
+							+ "AND START_TIME < ? " + "AND END_TIME > ?";
 
-                rs.close();
-                ps.close();
+					ps = con.prepareStatement(checkSql);
 
-                if (seatExists) {
+					ps.setInt(1, b.getSeatId());
+					ps.setTimestamp(2, b.getEndTime());
+					ps.setTimestamp(3, b.getStartTime());
 
-                    // Check overlapping bookings
-                    String checkSql = "SELECT COUNT(*) FROM BOOKINGS "
-                            + "WHERE SEAT_ID = ? "
-                            + "AND STATUS = 'BOOKED' "
-                            + "AND START_TIME < ? "
-                            + "AND END_TIME > ?";
+					rs = ps.executeQuery();
 
-                    ps = con.prepareStatement(checkSql);
+					boolean alreadyBooked = false;
 
-                    ps.setInt(1, b.getSeatId());
-                    ps.setTimestamp(2, b.getEndTime());
-                    ps.setTimestamp(3, b.getStartTime());
+					if (rs.next()) {
+						alreadyBooked = rs.getInt(1) > 0;
+					}
 
-                    rs = ps.executeQuery();
+					rs.close();
+					ps.close();
 
-                    boolean alreadyBooked = false;
+					if (!alreadyBooked) {
 
-                    if (rs.next()) {
-                        alreadyBooked = rs.getInt(1) > 0;
-                    }
+						// Insert the booking
+						String insertSql = "INSERT INTO BOOKINGS " + "(USER_ID, SEAT_ID, START_TIME, END_TIME, STATUS) "
+								+ "VALUES (?, ?, ?, ?, 'BOOKED')";
 
-                    rs.close();
-                    ps.close();
+						ps = con.prepareStatement(insertSql);
 
-                    if (!alreadyBooked) {
+						ps.setInt(1, b.getUserId());
+						ps.setInt(2, b.getSeatId());
+						ps.setTimestamp(3, b.getStartTime());
+						ps.setTimestamp(4, b.getEndTime());
 
-                        // Insert the booking
-                        String insertSql = "INSERT INTO BOOKINGS "
-                                + "(USER_ID, SEAT_ID, START_TIME, END_TIME, STATUS) "
-                                + "VALUES (?, ?, ?, ?, 'BOOKED')";
+						int rows = ps.executeUpdate();
 
-                        ps = con.prepareStatement(insertSql);
+						if (rows > 0) {
+							con.commit();
+							result = true;
+						} else {
+							con.rollback();
+						}
 
-                        ps.setInt(1, b.getUserId());
-                        ps.setInt(2, b.getSeatId());
-                        ps.setTimestamp(3, b.getStartTime());
-                        ps.setTimestamp(4, b.getEndTime());
+						ps.close();
 
-                        int rows = ps.executeUpdate();
+					} else {
+						con.rollback();
+					}
 
-                        if (rows > 0) {
-                            con.commit();
-                            result = true;
-                        } else {
-                            con.rollback();
-                        }
+				} else {
+					con.rollback();
+				}
 
-                        ps.close();
+				con.setAutoCommit(true);
+				con.close();
+			}
 
-                    } else {
-                        con.rollback();
-                    }
+		} catch (SQLException e) {
 
-                } else {
-                    con.rollback();
-                }
+			if (con != null) {
+				try {
+					con.rollback();
+				} catch (SQLException ex) {
+					ex.printStackTrace();
+				}
+			}
 
-                con.setAutoCommit(true);
-                con.close();
-            }
+			e.printStackTrace();
 
-        } catch (SQLException e) {
+			if (con != null) {
+				try {
+					con.close();
+				} catch (SQLException ex) {
+					ex.printStackTrace();
+				}
+			}
+		}
 
-            if (con != null) {
-                try {
-                    con.rollback();
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
+		return result;
+	}
 
-            e.printStackTrace();
+	// 5. Display bookings of a member
+	@Override
+	public List<Booking> viewMyBookings(int userId) {
 
-            if (con != null) {
-                try {
-                    con.close();
-                } catch (SQLException ex) {
-                    ex.printStackTrace();
-                }
-            }
-        }
+		List<Booking> list = new ArrayList<Booking>();
 
-        return result;
-    }
+		Connection con = null;
+		PreparedStatement ps = null;
+		ResultSet rs = null;
 
+		try {
 
-    // 5. Display bookings of a member
-    @Override
-    public List<Booking> viewMyBookings(int userId) {
+			con = Connect.getConnect();
 
-        List<Booking> list = new ArrayList<Booking>();
+			String sql = "SELECT *, " + "CASE WHEN STATUS = 'BOOKED' AND END_TIME <= NOW() "
+					+ "THEN 'COMPLETED' ELSE STATUS END AS DISPLAY_STATUS " + "FROM BOOKINGS WHERE USER_ID = ?";
 
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
+			ps = con.prepareStatement(sql);
+			ps.setInt(1, userId);
 
-        try {
+			rs = ps.executeQuery();
 
-            con = Connect.getConnect();
+			while (rs.next()) {
 
-            String sql = "SELECT *, "
-                    + "CASE WHEN STATUS = 'BOOKED' AND END_TIME <= NOW() "
-                    + "THEN 'COMPLETED' ELSE STATUS END AS DISPLAY_STATUS "
-                    + "FROM BOOKINGS WHERE USER_ID = ?";
+				Booking b = new Booking();
 
-            ps = con.prepareStatement(sql);
-            ps.setInt(1, userId);
+				b.setBookingId(rs.getInt("BOOKING_ID"));
+				b.setUserId(rs.getInt("USER_ID"));
+				b.setSeatId(rs.getInt("SEAT_ID"));
+				b.setStartTime(rs.getTimestamp("START_TIME"));
+				b.setEndTime(rs.getTimestamp("END_TIME"));
+				b.setStatus(rs.getString("DISPLAY_STATUS"));
 
-            rs = ps.executeQuery();
+				list.add(b);
+			}
 
-            while (rs.next()) {
+			rs.close();
+			ps.close();
+			con.close();
 
-                Booking b = new Booking();
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
 
-                b.setBookingId(rs.getInt("BOOKING_ID"));
-                b.setUserId(rs.getInt("USER_ID"));
-                b.setSeatId(rs.getInt("SEAT_ID"));
-                b.setStartTime(rs.getTimestamp("START_TIME"));
-                b.setEndTime(rs.getTimestamp("END_TIME"));
-                b.setStatus(rs.getString("DISPLAY_STATUS"));
+		return list;
+	}
 
-                list.add(b);
-            }
+	// 6. Cancel a booking
+	@Override
+	public boolean cancelBooking(int bookingId, int userId) {
 
-            rs.close();
-            ps.close();
-            con.close();
+		Connection con = null;
+		PreparedStatement ps = null;
 
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
+		boolean result = false;
 
-        return list;
-    }
+		try {
 
+			con = Connect.getConnect();
 
-    // 6. Cancel a booking
-    @Override
-    public boolean cancelBooking(int bookingId, int userId) {
+			String sql = "UPDATE BOOKINGS SET STATUS = 'CANCELLED' " + "WHERE BOOKING_ID = ? " + "AND USER_ID = ? "
+					+ "AND STATUS = 'BOOKED' " + "AND END_TIME > NOW()";
 
-        Connection con = null;
-        PreparedStatement ps = null;
+			ps = con.prepareStatement(sql);
 
-        boolean result = false;
+			ps.setInt(1, bookingId);
+			ps.setInt(2, userId);
 
-        try {
+			int rows = ps.executeUpdate();
 
-            con = Connect.getConnect();
+			if (rows > 0) {
+				result = true;
+			}
 
-            String sql = "UPDATE BOOKINGS SET STATUS = 'CANCELLED' "
-                    + "WHERE BOOKING_ID = ? "
-                    + "AND USER_ID = ? "
-                    + "AND STATUS = 'BOOKED' "
-                    + "AND END_TIME > NOW()";
+			ps.close();
+			con.close();
 
-            ps = con.prepareStatement(sql);
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
 
-            ps.setInt(1, bookingId);
-            ps.setInt(2, userId);
-
-            int rows = ps.executeUpdate();
-
-            if (rows > 0) {
-                result = true;
-            }
-
-            ps.close();
-            con.close();
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-        return result;
-    }
+		return result;
+	}
 }

@@ -1,0 +1,271 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #F5F5F0;
+    color: #454B45;
+}
+
+.main-container {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* LEFT PHOTO SECTION */
+
+.photo-panel {
+    width: 46%;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+}
+
+.photo-panel img {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    object-fit: cover;
+    object-position: center;
+}
+
+.photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(20, 25, 20, 0.65),
+        rgba(20, 25, 20, 0.05)
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.brand-content {
+    text-align: center;
+    color: white;
+    padding: 20px;
+}
+
+.brand-content h1 {
+    font-size: 65px;
+    font-weight: bold;
+    letter-spacing: -2px;
+}
+
+.brand-content h1 span {
+    color: #B8CEA7;
+}
+
+.brand-content h2 {
+    font-size: 20px;
+    letter-spacing: 4px;
+    margin-top: 10px;
+}
+
+.brand-line {
+    width: 90px;
+    height: 7px;
+    background-color: #A3B09F;
+    border-radius: 10px;
+    margin: 25px auto 0;
+}
+
+/* RIGHT SECTION */
+
+.selection-panel {
+    width: 54%;
+    min-height: 100vh;
+    background-color: #F5F5F0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+}
+
+.welcome-content {
+    width: 100%;
+    max-width: 750px;
+}
+
+.small-heading {
+    text-align: center;
+    color: #858B82;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.welcome-content > h1 {
+    font-size: 58px;
+    text-align: center;
+    color: #303630;
+    margin-bottom: 15px;
+}
+
+.description {
+    text-align: center;
+    color: #696F68;
+    font-size: 19px;
+    line-height: 1.6;
+    max-width: 520px;
+    margin: 0 auto;
+}
+
+/* SECTION HEADING */
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 45px 0 35px;
+}
+
+.section-heading span {
+    width: 65px;
+    height: 2px;
+    background-color: #A3B09F;
+}
+
+.section-heading h2 {
+    font-size: 22px;
+    color: #536B43;
+    text-align: center;
+}
+
+/* ROLE CARDS */
+
+.role-card {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    background-color: #FFFFFF;
+    padding: 28px;
+    border-radius: 22px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 22px rgba(50, 60, 45, 0.10);
+    border: 1px solid #E6E8E1;
+    transition: 0.3s;
+}
+
+.role-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(50, 60, 45, 0.15);
+}
+
+.role-icon {
+    min-width: 85px;
+    height: 85px;
+    background-color: #E5E9E1;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #536B43;
+}
+
+.role-details {
+    flex: 1;
+    border-left: 2px solid #A3B09F;
+    padding-left: 22px;
+}
+
+.role-details h3 {
+    font-size: 27px;
+    color: #303630;
+    margin-bottom: 8px;
+}
+
+.role-details p {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #696F68;
+}
+
+.role-card a {
+    text-decoration: none;
+    background-color: #607A4C;
+    color: white;
+    padding: 15px 22px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.role-card a:hover {
+    background-color: #455D37;
+}
+
+.role-card a span {
+    margin-left: 8px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+
+    .main-container {
+        flex-direction: column;
+    }
+
+    .photo-panel {
+        width: 100%;
+        min-height: 350px;
+    }
+
+    .selection-panel {
+        width: 100%;
+        padding: 40px 20px;
+    }
+
+    .brand-content h1 {
+        font-size: 48px;
+    }
+
+    .welcome-content > h1 {
+        font-size: 42px;
+    }
+
+    .role-card {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .role-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .role-details {
+        border-left: none;
+        padding-left: 0;
+    }
+
+    .section-heading span {
+        display: none;
+    }
+
+    .section-heading h2 {
+        font-size: 19px;
+    }
+
+    .role-card a {
+        width: 100%;
+        text-align: center;
+    }
+}
