@@ -47,7 +47,7 @@ public class MemberWebLoginServlet extends HttpServlet {
         } else {
 
             RequestDispatcher rd =
-                    req.getRequestDispatcher("/member/member-login.jsp");
+                    req.getRequestDispatcher("/member/member-auth.jsp");
 
             req.setAttribute("fail", "Invalid email or password");
 

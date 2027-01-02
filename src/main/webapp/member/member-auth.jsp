@@ -12,8 +12,10 @@
 </head>
 <body>
 
-<div class="auth-container" id="authContainer">
-
+<div class="auth-container" id="authContainer"
+     data-login-failed="<%= request.getAttribute("fail") != null %>"
+     data-signup-failed="<%= request.getAttribute("signupFail") != null %>">
+     
     <!-- LOGIN FORM -->
     <div class="form-container login-container">
 
@@ -55,6 +57,9 @@
                 Don't have an account?
                 <a href="#" id="mobileSignup">Sign Up</a>
             </p>
+            
+          
+            
 
         </form>
 
@@ -93,6 +98,7 @@
                 Already have an account?
                 <a href="#" id="mobileLogin">Login</a>
             </p>
+      
 
         </form>
 
